@@ -135,8 +135,12 @@ try {
   if (!fs.existsSync(path.join(ROOT, 'index.html'))) {
     throw new Error(`${ROOT} 下没有 index.html，不是 web 产物`);
   }
-  server = await startServer(ROOT);
-  console.log(`[1/4] 静态服务  http://127.0.0.1:${PORT}  →  ${ROOT}`);
+  server = process.env.PROBE_URL ? null : await startServer(ROOT);
+  console.log(
+    process.env.PROBE_URL
+      ? `[1/4] 跳过静态服务，直接打开  ${process.env.PROBE_URL}`
+      : `[1/4] 静态服务  http://127.0.0.1:${PORT}  →  ${ROOT}`
+  );
 
   // 直接从产物里的 settings.json 读引擎版本与 debug 开关，比在页面里翻 API 可靠
   try {
@@ -197,7 +201,9 @@ try {
 
   await cdp.send('Page.enable', {}, sessionId);
   await cdp.send('Runtime.enable', {}, sessionId);
-  await cdp.send('Page.navigate', { url: `http://127.0.0.1:${PORT}/index.html` }, sessionId);
+  const targetUrl =
+    process.env.PROBE_URL || `http://127.0.0.1:${PORT}/index.html`;
+  await cdp.send('Page.navigate', { url: targetUrl }, sessionId);
   console.log(`[3/4] 已打开游戏页面，等待引擎启动…`);
 
   // ---------- 4. 等引擎起来，读状态 ----------
