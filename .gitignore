@@ -5,6 +5,12 @@ reports/
 shots/
 tools/qa/**/out/
 
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
 # 日志与本地配置
 *.log
 .env

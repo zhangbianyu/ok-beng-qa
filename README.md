@@ -63,18 +63,23 @@ okbeng-qa/
 ├── tools/
 │   ├── build/                 web-mobile 构建配置
 │   └── qa/
-│       ├── serve.mjs          本地静态服务（零依赖）
-│       ├── probe/             P0：可行性探测（已完成）
+│       ├── serve.py           本地静态服务（标准库，零依赖）
+│       ├── probe/             P0：探测与快照（probe.py / snapshot.py / hash.py）
+│       ├── lib/               公共工具（browser.py / seed.py / snapshot.py）
 │       ├── driver/            P1：触摸驱动
 │       ├── replay/            P1：录制与回放
 │       ├── asserts/           P2：断言库
 │       ├── agent/             P3：Agent 层
-│       ├── inject/            P4：故障注入
-│       └── lib/               公共工具
+│       └── inject/            P4：故障注入
+├── requirements.txt           Python 依赖
 ├── episodes/                  语义动作脚本（可读、可回放）
 ├── traces/                    运行时产物（不进 git）
 └── reports/                   测试报告（不进 git）
 ```
+
+`tools/qa/**/*.mjs` 是切 Python 之前用 Node 写的参考实现，**已冻结**，不要在其上继续开发，迁移完删除。
+
+**技术栈**：Python 3.13 + Playwright（CDP 驱动触摸）+ pytest（断言）+ LangGraph（P3 编排）。不变的是「不改游戏、断言优先、seed 可复现」这三条。
 
 游戏仓库 `D:\game\okbeng` **不产生任何改动**，除非 P0 结论要求走 B 路线。
 
@@ -85,16 +90,17 @@ okbeng-qa/
 ```bash
 cd D:\game\okbeng-qa
 
+# 0. 装依赖（只需一次）
+python -m pip install -r requirements.txt
+
 # 1. 起本地服务，浏览器打开 http://127.0.0.1:7456 就能玩
-node tools/qa/serve.mjs
+python tools/qa/serve.py
 
 # 2. 一条命令验证产物是否可驱动（自带服务 + headless Chrome）
-node tools/qa/probe/probe.mjs "D:/game/okbeng/build/web-mobile-001"
+python tools/qa/probe/probe.py "D:/game/okbeng/build/web-mobile-001"
 ```
 
-两个脚本都只用 Node 内置模块，**不需要 `npm install`**。Playwright / Vitest 在 P1 才装。
-
-每个阶段的命令都在 `package.json` 的 scripts 里（P1 起逐步补齐），与 [docs/02-开发流程.md](docs/02-开发流程.md) 一一对应。
+`serve.py` 只用标准库。探测与驱动用 **Playwright for Python**，浏览器直接复用本机 Chrome（`channel="chrome"`），不用额外下载 Chromium。
 
 > 不要双击 `index.html` 打开——`file://` 下浏览器禁止 `fetch`，SystemJS 读不到 import map，引擎不会启动，只有灰屏。原因见 [06-构建与产物](docs/06-构建与产物.md) 的常见问题。
 
