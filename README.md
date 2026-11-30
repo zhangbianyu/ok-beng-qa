@@ -112,7 +112,7 @@ npm run probe        # P0：探测游戏内部能读到什么
 
 | 产物 | 关键文件 | 能否被本方案驱动 |
 |---|---|---|
-| `build/web-mobile` | `index.html` | ✅ 有网页入口，Playwright 直接接管 |
+| `build/web-mobile-001` | `index.html` | ✅ 有网页入口，Playwright 直接接管 |
 | `build/wechatgame` / `-001` | `game.js`、`project.config.json` | ❌ 小游戏工程包，只能被微信开发者工具打开 |
 | `build/openpaas` / `-001` | `main.js`、`dist` | ❌ 无网页入口 |
 
@@ -120,4 +120,4 @@ npm run probe        # P0：探测游戏内部能读到什么
 
 这与「发布用哪个包」不冲突：**同一份 TS 源码构建出的 web-mobile 与 wechatgame 玩法逻辑一致**，差异只在微信适配层（`wx.*`）与渲染后端。所以拿 web-mobile 做回归是成立的，前提是那两块 `wx` 逻辑按约定不在覆盖范围内。
 
-⚠️ **产物会过期**：web-mobile 只是某一次构建的快照。源码改了但没重新构建，测的就是旧代码。所以每次开测前先确认 `build/web-mobile/assets/main/index.js` 的修改时间**晚于** `assets/scripts/game/GameController.ts`。这栏也记在报告的 `buildVersion` 里。
+⚠️ **产物会过期**：web-mobile 只是某一次构建的快照。源码改了但没重新构建，测的就是旧代码。所以每次开测前先确认 `build/web-mobile-001/assets/main/index.js` 的修改时间**晚于** `assets/scripts/game/GameController.ts`。这栏也记在报告的 `buildVersion` 里。

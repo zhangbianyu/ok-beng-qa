@@ -41,8 +41,8 @@
   "bundleCommonChunk": false,
   "packAutoAtlas": true,
   "startScene": "ab642f56-5ce2-4384-82c9-fa7eaae70d0a",
-  "outputName": "web-mobile",
-  "taskName": "web-mobile",
+  "outputName": "web-mobile-001",
+  "taskName": "web-mobile-001",
   "scenes": [
     {
       "url": "db://assets/scene.scene",
