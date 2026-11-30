@@ -10,9 +10,15 @@
 
 ## 现在到哪了
 
-**阶段 P0 / 共 6 个阶段，尚未开始。**
+**阶段 P0 / 共 6 个阶段，进行中（4 / 7 项）。**
+
+已完成：能起服务打开游戏、`System.import('cc')` 成功、拿到 `GameController` 实例（251 个字段可读）、探查报告已填实。
+
+下一步：快照模块 → 固定 seed 三次哈希一致 → 字段存在性自检。**哈希不一致不许进 P1。**
 
 进度表见 [docs/里程碑.md](docs/里程碑.md)，每个阶段做什么见 [docs/02-开发流程.md](docs/02-开发流程.md)。
+
+**新开窗口继续开发** → 复制 [docs/00-新窗口开场白.md](docs/00-新窗口开场白.md) 里那段提示词。
 
 ---
 
@@ -45,20 +51,26 @@
 okbeng-qa/
 ├── README.md                  ← 你在这里
 ├── docs/                      方案与流程（先读这个）
+│   ├── 00-新窗口开场白.md      ← 开新对话时复制这里
 │   ├── 01-总体方案.md
 │   ├── 02-开发流程.md         ← 开发时对着这个走
 │   ├── 03-新手必读.md         ← 没做过 Agent 先读这个
 │   ├── 04-技术约定.md         ← 命名/契约/DSL
 │   ├── 05-排错手册.md
+│   ├── 06-构建与产物.md
+│   ├── 探查报告.md            ← P0 实测结论（已填）
 │   └── 里程碑.md              ← 进度勾选
-├── tools/qa/
-│   ├── probe/                 P0：可行性探测
-│   ├── driver/                P1：触摸驱动
-│   ├── replay/                P1：录制与回放
-│   ├── asserts/               P2：断言库
-│   ├── agent/                 P3：Agent 层
-│   ├── inject/                P4：故障注入
-│   └── lib/                   公共工具
+├── tools/
+│   ├── build/                 web-mobile 构建配置
+│   └── qa/
+│       ├── serve.mjs          本地静态服务（零依赖）
+│       ├── probe/             P0：可行性探测（已完成）
+│       ├── driver/            P1：触摸驱动
+│       ├── replay/            P1：录制与回放
+│       ├── asserts/           P2：断言库
+│       ├── agent/             P3：Agent 层
+│       ├── inject/            P4：故障注入
+│       └── lib/               公共工具
 ├── episodes/                  语义动作脚本（可读、可回放）
 ├── traces/                    运行时产物（不进 git）
 └── reports/                   测试报告（不进 git）
@@ -72,11 +84,19 @@ okbeng-qa/
 
 ```bash
 cd D:\game\okbeng-qa
-npm install          # 安装 Playwright / Vitest 等（P0 时执行）
-npm run probe        # P0：探测游戏内部能读到什么
+
+# 1. 起本地服务，浏览器打开 http://127.0.0.1:7456 就能玩
+node tools/qa/serve.mjs
+
+# 2. 一条命令验证产物是否可驱动（自带服务 + headless Chrome）
+node tools/qa/probe/probe.mjs "D:/game/okbeng/build/web-mobile-001"
 ```
 
-每个阶段的命令都在 `package.json` 的 scripts 里，与 [docs/02-开发流程.md](docs/02-开发流程.md) 一一对应。
+两个脚本都只用 Node 内置模块，**不需要 `npm install`**。Playwright / Vitest 在 P1 才装。
+
+每个阶段的命令都在 `package.json` 的 scripts 里（P1 起逐步补齐），与 [docs/02-开发流程.md](docs/02-开发流程.md) 一一对应。
+
+> 不要双击 `index.html` 打开——`file://` 下浏览器禁止 `fetch`，SystemJS 读不到 import map，引擎不会启动，只有灰屏。原因见 [06-构建与产物](docs/06-构建与产物.md) 的常见问题。
 
 ---
 
@@ -84,6 +104,7 @@ npm run probe        # P0：探测游戏内部能读到什么
 
 | 文档                         | 什么时候读                    |
 | -------------------------- | ------------------------ |
+| [00-新窗口开场白](docs/00-新窗口开场白.md) | **新开对话继续开发时，先复制这里那段提示词** |
 | [01-总体方案](docs/01-总体方案.md) | 想搞清「这东西整体长什么样、为什么这么设计」   |
 | [02-开发流程](docs/02-开发流程.md) | **开发时随时对照**，每个阶段的产出与验收标准 |
 | [03-新手必读](docs/03-新手必读.md) | 没做过 Agent，先花 15 分钟建立概念   |
