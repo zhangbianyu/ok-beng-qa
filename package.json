@@ -1,0 +1,15 @@
+{
+  "name": "okbeng-qa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "《okbeng》自动化测试：可复现、可观测、可重放",
+  "scripts": {
+    "serve": "node tools/qa/serve.mjs",
+    "probe": "node tools/qa/probe/probe.mjs \"D:/game/okbeng/build/web-mobile-001\"",
+    "snapshot": "node tools/qa/probe/snapshot.mjs \"D:/game/okbeng/build/web-mobile-001\" --start"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
