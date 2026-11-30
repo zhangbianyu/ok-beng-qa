@@ -1,0 +1,15 @@
+# 运行时产物，不进仓库
+node_modules/
+traces/
+reports/
+shots/
+tools/qa/**/out/
+
+# 日志与本地配置
+*.log
+.env
+.env.local
+
+# 系统
+.DS_Store
+Thumbs.db
